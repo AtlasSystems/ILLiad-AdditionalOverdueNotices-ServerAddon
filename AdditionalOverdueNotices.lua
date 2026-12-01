@@ -47,8 +47,9 @@ function TimerElapsed()
             AND DATEADD(day, ]] .. Settings.DaysBeforeNotices .. [[, DueDate) <= CAST(GETDATE() AS DATE)]];
     
             if Settings.NVTGC:find("%w") then
-                Settings.NVTGC = "'" .. Settings.NVTGC:gsub("%s*,%s*", ","):gsub(",", "','") .. "'";
-                queryString = queryString .. " AND NVTGC IN(" .. Settings.NVTGC .. ")";
+                -- Quote into a local variable so the setting is not quoted again on every run.
+                local nvtgcList = "'" .. Settings.NVTGC:match("^%s*(.-)%s*$"):gsub("%s*,%s*", ","):gsub(",", "','") .. "'";
+                queryString = queryString .. " AND NVTGC IN(" .. nvtgcList .. ")";
             end
     
             log:Debug("Querying the database with querystring: " .. queryString);
